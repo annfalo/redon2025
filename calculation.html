@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Clamp計算ツール</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      line-height: 1.6;
+      padding: 20px;
+      background-color: #f4f4f4;
+    }
+    label {
+      display: block;
+      margin: 10px 0 5px;
+    }
+    input, button {
+      font-size: 16px;
+      padding: 5px;
+      margin: 5px 0;
+    }
+    input[type="text"] {
+      width: 100%;
+    }
+    .form-container {
+      margin-bottom: 20px;
+    }
+    .copy-button-container {
+      display: flex;
+      justify-content: center;
+      margin-top: 10px;
+    }
+    .copy-button {
+      padding: 5px 10px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <h1>Clamp計算ツール</h1>
+
+  <div class="form-container">
+    <label for="rootFontSize">ルートフォントサイズ (px):</label>
+    <input type="number" id="rootFontSize" value="10">
+
+    <label for="baseFontSize">基準フォントサイズ (rem):</label>
+    <input type="number" id="baseFontSize" value="1.8">
+
+    <label for="vwValue">vw の係数 (例: 0.5):</label>
+    <input type="number" id="vwValue" step="0.1" value="0.5">
+
+    <label for="minSize">最小サイズ (rem):</label>
+    <input type="number" id="minSize" value="1.2">
+
+    <label for="maxSize">最大サイズ (rem):</label>
+    <input type="number" id="maxSize" value="2.2">
+
+    <button onclick="calculateClamp()">計算</button>
+  </div>
+
+  <h2>結果:</h2>
+  <label for="result">計算結果:</label>
+  <div style="display: flex; align-items: center;">
+    <input type="text" id="result" readonly>
+  </div>
+
+  <div class="copy-button-container">
+    <button class="copy-button" onclick="copyResult()">コピー</button>
+  </div>
+
+  <script>
+    function calculateClamp() {
+      const rootFontSize = parseFloat(document.getElementById('rootFontSize').value);
+      const baseFontSize = parseFloat(document.getElementById('baseFontSize').value) * rootFontSize;
+      const vwValue = parseFloat(document.getElementById('vwValue').value);
+      const minSize = parseFloat(document.getElementById('minSize').value);
+      const maxSize = parseFloat(document.getElementById('maxSize').value);
+
+      // Calculate the value of X in calc
+      const vwInPixels = vwValue * rootFontSize; // vw を pixel に変換
+      const Xrem = (baseFontSize - vwInPixels) / rootFontSize;
+
+      // Display the result in the input field
+      const resultText = `font-size: clamp(${minSize}rem, calc(${vwValue}vw + ${Xrem.toFixed(3)}rem), ${maxSize}rem);`;
+      document.getElementById('result').value = resultText;
+    }
+
+    function copyResult() {
+      const resultField = document.getElementById('result');
+      resultField.select(); // 入力欄の内容を選択
+      document.execCommand('copy'); // クリップボードにコピー
+      // アラートなしで完了
+    }
+  </script>
+</body>
+</html>
